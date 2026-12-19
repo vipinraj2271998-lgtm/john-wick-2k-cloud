@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>JOHN WICK 2K — Cloud Auto-Bet</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Poppins',sans-serif;background:#0c0e14;color:#f3f4f6;min-height:100vh;display:flex;justify-content:center}
+.app{width:100%;max-width:420px;min-height:100vh;display:flex;flex-direction:column;background:#11141d;position:relative}
+.hdr{padding:16px 18px;background:linear-gradient(135deg,#181c28,#11141d);border-bottom:1px solid #23283a;display:flex;justify-content:space-between;align-items:center}
+.hdr h1{font-size:18px;font-weight:900;color:#C4EF50;letter-spacing:0.6px}
+.hdr span{font-size:10px;font-weight:800;background:#1f2937;color:#34d399;padding:4px 10px;border-radius:20px;border:1px solid #065f46}
+.main{flex:1;padding:16px;padding-bottom:80px;overflow-y:auto}
+.card{background:#171b26;border:1px solid #262c3f;border-radius:16px;padding:15px;margin-bottom:12px}
+.card-title{font-size:11px;font-weight:800;color:#9ca3af;text-transform:uppercase;margin-bottom:8px;letter-spacing:0.5px}
+input,select{width:100%;padding:11px 12px;background:#0e1118;border:1px solid #2b3247;border-radius:10px;color:#fff;font-family:'Poppins',sans-serif;font-weight:700;font-size:13px;margin-bottom:10px;outline:none}
+input:focus{border-color:#C4EF50}
+.btn{width:100%;padding:12px;border:none;border-radius:12px;font-family:'Poppins',sans-serif;font-size:13px;font-weight:900;cursor:pointer;text-transform:uppercase;letter-spacing:0.5px}
+.btn-lime{background:#C4EF50;color:#111}
+.btn-red{background:#ef4444;color:#fff}
+.row{display:flex;gap:10px;align-items:center}
+.stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.stat-box{background:#121620;border:1px solid #242a3d;border-radius:12px;padding:10px 6px;text-align:center}
+.stat-lbl{font-size:9px;font-weight:700;color:#8b93a7;text-transform:uppercase}
+.stat-val{font-size:14px;font-weight:900;margin-top:2px}
+.green{color:#34d399}.red{color:#f87171}.lime{color:#C4EF50}
+.log-box{background:#0b0d13;border:1px solid #222738;border-radius:12px;padding:10px;max-height:220px;overflow-y:auto;font-size:11px;display:flex;flex-direction:column;gap:6px}
+.log-item{display:flex;justify-content:space-between;gap:8px;padding:6px 8px;border-radius:8px;background:#131722}
+.log-item.win{border-left:3px solid #34d399}.log-item.loss{border-left:3px solid #f87171}.log-item.info{border-left:3px solid #60a5fa}
+.nav{position:fixed;bottom:0;width:100%;max-width:420px;height:62px;background:#141824;border-top:1px solid #252b3d;display:flex}
+.nav button{flex:1;background:none;border:none;color:#7b849c;font-size:10px;font-weight:800;cursor:pointer;text-transform:uppercase}
+.nav button.active{color:#C4EF50}
+.tab{display:none}.tab.active{display:block}
+.switch-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="hdr">
+    <div>
+      <h1>JOHN WICK 2K</h1>
+      <div style="font-size:10px;color:#9ca3af;font-weight:600">KHELV.BET • 24/7 CLOUD ENGINE</div>
+    </div>
+    <span id="hdr-status">● IDLE</span>
+  </div>
+
+  <!-- LOGIN SCREEN -->
+  <div class="main" id="login-view">
+    <div class="card">
+      <div class="card-title">🔐 KHELV.BET Cloud Login</div>
+      <input type="text" id="l-phone" placeholder="Phone Number">
+      <input type="password" id="l-pass" placeholder="Password">
+      <input type="number" id="l-bal" placeholder="Current Wallet Balance (₹)" value="1000">
+      <button class="btn btn-lime" onclick="doLogin()">CONNECT TO CLOUD SERVER</button>
+    </div>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div class="main" id="dash-view" style="display:none">
+    <!-- HOME TAB -->
+    <div class="tab active" id="tab-home">
+      <div class="card">
+        <div class="row" style="justify-content:space-between;margin-bottom:10px">
+          <div>
+            <div class="stat-lbl">Live Balance</div>
+            <div style="font-size:24px;font-weight:900" class="lime" id="d-bal">₹0.00</div>
+          </div>
+          <div style="text-align:right">
+            <div class="stat-lbl">Period #<span id="d-period">--</span></div>
+            <div style="font-size:20px;font-weight:900;color:#fff" id="d-timer">00:00</div>
+          </div>
+        </div>
+        <div class="row" style="background:#0f131c;padding:10px 12px;border-radius:12px;justify-content:space-between;margin-bottom:12px">
+          <span style="font-size:11px;font-weight:700;color:#9ca3af">NEXT SIGNAL (<span id="d-srv">S1</span>)</span>
+          <span style="font-size:18px;font-weight:900" class="lime" id="d-pred">--</span>
+        </div>
+        <div class="row">
+          <button class="btn btn-lime" id="btn-start" onclick="startEngine()">▶ START 24/7</button>
+          <button class="btn btn-red" id="btn-stop" onclick="stopEngine()" style="flex:0.55">■ STOP</button>
+        </div>
+      </div>
+
+      <div class="stat-grid">
+        <div class="stat-box"><div class="stat-lbl">Bets</div><div class="stat-val" id="s-bets">0</div></div>
+        <div class="stat-box"><div class="stat-lbl">W / L</div><div class="stat-val" id="s-wl">0 / 0</div></div>
+        <div class="stat-box"><div class="stat-lbl">P&amp;L</div><div class="stat-val green" id="s-pnl">+₹0</div></div>
+        <div class="stat-box"><div class="stat-lbl">Level</div><div class="stat-val lime" id="s-lvl">L1</div></div>
+        <div class="stat-box"><div class="stat-lbl">High Bal</div><div class="stat-val" id="s-high">₹0</div></div>
+        <div class="stat-box"><div class="stat-lbl">Next Bet</div><div class="stat-val lime" id="s-next">₹10</div></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">📜 Live Activity Log (Cloud)</div>
+        <div class="log-box" id="log-box"></div>
+      </div>
+    </div>
+
+    <!-- ENGINE TAB -->
+    <div class="tab" id="tab-engine">
+      <div class="card">
+        <div class="card-title">⚙ Engine Settings</div>
+        <label class="stat-lbl">Base Bet (₹)</label>
+        <input type="number" id="e-base" value="10">
+        <label class="stat-lbl">Martingale Multiplier</label>
+        <select id="e-mg"><option value="2">2X</option><option value="3">3X</option></select>
+        <label class="stat-lbl">Max Level</label>
+        <input type="number" id="e-maxl" value="5">
+        <label class="stat-lbl">Game Timer</label>
+        <select id="e-mode"><option value="30s">WinGo 30 SEC</option><option value="1m">WinGo 1 MIN</option></select>
+        <label class="stat-lbl">Prediction Server</label>
+        <select id="e-srv">
+          <option>S1</option><option>S2</option><option>S3</option><option>S4</option><option>S5</option>
+          <option>S6</option><option>S7</option><option>S8</option><option>S9</option><option>S10</option>
+        </select>
+        <div class="switch-row">
+          <span style="font-size:12px;font-weight:700">Loss, Then Bet (Watch Mode)</span>
+          <input type="checkbox" id="e-watch" style="width:20px;height:20px;margin:0">
+        </div>
+        <button class="btn btn-lime" style="margin-top:10px" onclick="saveConfig()">SAVE ENGINE SETTINGS</button>
+      </div>
+    </div>
+
+    <!-- ADVANCED TAB -->
+    <div class="tab" id="tab-adv">
+      <div class="card">
+        <div class="card-title">🛡 Risk &amp; Target Controls</div>
+        <label class="stat-lbl">Target Balance (₹)</label>
+        <input type="number" id="a-target" value="1500">
+        <label class="stat-lbl">Stop-Loss Balance (₹)</label>
+        <input type="number" id="a-sl" value="800">
+        <button class="btn btn-lime" onclick="saveConfig()">SAVE LIMITS</button>
+      </div>
+    </div>
+
+    <!-- PROFILE TAB -->
+    <div class="tab" id="tab-prof">
+      <div class="card">
+        <div class="card-title">👤 Connected Account</div>
+        <p style="font-size:13px;font-weight:700;margin-bottom:6px">Site: KHELV.BET</p>
+        <p style="font-size:12px;color:#9ca3af;margin-bottom:12px" id="p-phone">Phone: --</p>
+        <a href="https://khelv.bet/?invitationCode=47764100010#/login" target="_blank" class="btn btn-lime" style="display:block;text-align:center;text-decoration:none">OPEN KHELV.BET</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="nav" id="nav-bar" style="display:none">
+    <button class="active" onclick="showTab('home',this)">Home</button>
+    <button onclick="showTab('engine',this)">Engine</button>
+    <button onclick="showTab('adv',this)">Advanced</button>
+    <button onclick="showTab('prof',this)">Profile</button>
+  </div>
+</div>
+
+<script>
+function showTab(id, btn){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  btn.classList.add('active');
+}
+async function doLogin(){
+  const phone = document.getElementById('l-phone').value.trim();
+  const password = document.getElementById('l-pass').value.trim();
+  const balance = document.getElementById('l-bal').value;
+  const r = await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({phone,password,balance})});
+  const d = await r.json();
+  if(d.ok){
+    document.getElementById('login-view').style.display='none';
+    document.getElementById('dash-view').style.display='block';
+    document.getElementById('nav-bar').style.display='flex';
+    document.getElementById('p-phone').textContent='Phone: '+phone;
+    pollStatus();
+  } else alert(d.error || 'Login failed');
+}
+async function saveConfig(){
+  const body = {
+    baseBet: +document.getElementById('e-base').value,
+    martingale: +document.getElementById('e-mg').value,
+    maxLevel: +document.getElementById('e-maxl').value,
+    mode: document.getElementById('e-mode').value,
+    server: document.getElementById('e-srv').value,
+    lossThenBet: document.getElementById('e-watch').checked,
+    targetBalance: +document.getElementById('a-target').value,
+    stopLoss: +document.getElementById('a-sl').value
+  };
+  await fetch('/api/config',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  alert('Settings Saved to Cloud Server!');
+}
+async function startEngine(){ await fetch('/api/start',{method:'POST'}); pollStatus(); }
+async function stopEngine(){ await fetch('/api/stop',{method:'POST'}); pollStatus(); }
+
+async function pollStatus(){
+  try{
+    const r = await fetch('/api/status');
+    const s = await r.json();
+    if(!s.loggedIn) return;
+    document.getElementById('hdr-status').textContent = s.running ? '● RUNNING 24/7' : '● IDLE';
+    document.getElementById('d-bal').textContent = '₹'+Number(s.balance).toFixed(2);
+    document.getElementById('d-period').textContent = String(s.period||'--').slice(-4);
+    document.getElementById('d-timer').textContent = '00:'+String(s.rem||0).padStart(2,'0');
+    document.getElementById('d-srv').textContent = s.server;
+    document.getElementById('d-pred').textContent = s.currentPred ? `${s.currentPred.type} (${s.currentPred.num})` : '--';
+    document.getElementById('s-bets').textContent = s.totalBets;
+    document.getElementById('s-wl').textContent = `${s.wins} / ${s.losses}`;
+    const pnlEl = document.getElementById('s-pnl');
+    pnlEl.textContent = (s.pnl>=0?'+':'-')+'₹'+Math.abs(s.pnl).toFixed(0);
+    pnlEl.className = 'stat-val '+(s.pnl>=0?'green':'red');
+    document.getElementById('s-lvl').textContent = 'L'+s.currentLevel;
+    document.getElementById('s-high').textContent = '₹'+Number(s.highestBal).toFixed(0);
+    document.getElementById('s-next').textContent = '₹'+Number(s.currentBet).toFixed(0);
+    document.getElementById('log-box').innerHTML = (s.logs||[]).map(l=>`<div class="log-item ${l.type}"><span>${l.msg}</span><span style="color:#6b7280">${l.time}</span></div>`).join('');
+  }catch(e){}
+}
+setInterval(pollStatus, 1000);
+</script>
+</body>
+</html>
